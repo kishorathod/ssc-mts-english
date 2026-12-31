@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { loadActiveMockSession } from '../db/mockStore';
+import { loadActivePaperSession } from '../db/paperStore';
 
 /**
  * Non-destructive PWA update banner.
@@ -22,9 +23,12 @@ export function UpdateBanner() {
     let cancelled = false;
     const checkMock = async () => {
       try {
-        const active = await loadActiveMockSession();
+        const [activeMock, activePaper] = await Promise.all([
+          loadActiveMockSession(),
+          loadActivePaperSession(),
+        ]);
         if (!cancelled) {
-          setHasActiveMock(active !== null);
+          setHasActiveMock(activeMock !== null || activePaper !== null);
         }
       } catch {
         if (!cancelled) {
@@ -40,7 +44,10 @@ export function UpdateBanner() {
 
   if (!needRefresh) return null;
 
-  const isBlockedForMock = hasActiveMock || location.pathname === '/mock';
+  const isBlockedForMock =
+    hasActiveMock ||
+    location.pathname === '/mock' ||
+    (location.pathname.startsWith('/papers/') && !location.pathname.endsWith('/verify'));
 
   return (
     <div

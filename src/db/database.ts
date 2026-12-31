@@ -37,6 +37,7 @@ export interface MockItemRecord {
 
 export interface MockTestRecord {
   id: string;
+  paperId?: string;
   startedAt: number;
   finishedAt: number;
   durationMinutes: number;
@@ -46,6 +47,18 @@ export interface MockTestRecord {
   wrong: number;
   skipped: number;
   items: MockItemRecord[];
+}
+
+export interface PaperRecord {
+  id: string;
+  name: string;
+  year: number;
+  date: string;
+  shift: string;
+  questionIds: string[]; // exactly 25 question IDs in original paper order
+  verified: boolean;
+  verifiedAt: number | null;
+  createdAt: number;
 }
 
 export interface ReportRecord {
@@ -70,6 +83,7 @@ export class SscMtsDatabase extends Dexie {
   attempts!: Table<AttemptRecord, number>;
   reviewItems!: Table<ReviewItemRecord, string>;
   mockTests!: Table<MockTestRecord, string>;
+  papers!: Table<PaperRecord, string>;
   reports!: Table<ReportRecord, string>;
   settings!: Table<SettingRecord, string>;
 
@@ -81,6 +95,16 @@ export class SscMtsDatabase extends Dexie {
       attempts: '++id, questionId, type, mockId, answeredAt',
       reviewItems: 'id, [kind+questionId], kind, nextDueAt, stage',
       mockTests: 'id, startedAt',
+      reports: 'id, questionId, status',
+      settings: 'key',
+    });
+    this.version(2).stores({
+      questions: 'id, type, rule, passageId, checked, difficulty',
+      passages: 'id',
+      attempts: '++id, questionId, type, mockId, answeredAt',
+      reviewItems: 'id, [kind+questionId], kind, nextDueAt, stage',
+      mockTests: 'id, startedAt, paperId',
+      papers: 'id, year, verified',
       reports: 'id, questionId, status',
       settings: 'key',
     });

@@ -8,6 +8,9 @@ import { ImportPage } from './pages/ImportPage';
 import { LessonsPage } from './pages/LessonsPage';
 import { MockPage } from './pages/MockPage';
 import { MorePage } from './pages/MorePage';
+import { PaperAttemptPage } from './pages/PaperAttemptPage';
+import { PapersPage } from './pages/PapersPage';
+import { PaperVerifyPage } from './pages/PaperVerifyPage';
 import { PracticePage } from './pages/PracticePage';
 import { ProgressPage } from './pages/ProgressPage';
 import { QuestionReviewPage } from './pages/QuestionReviewPage';
@@ -32,6 +35,9 @@ export function App() {
           <Route path="/practice" element={<PracticePage />} />
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/mock" element={<MockPage />} />
+          <Route path="/papers" element={<PapersPage />} />
+          <Route path="/papers/:paperId" element={<PaperAttemptPage />} />
+          <Route path="/papers/:paperId/verify" element={<PaperVerifyPage />} />
           <Route path="/more" element={<MorePage />} />
           <Route path="/more/import" element={<ImportPage />} />
           <Route path="/more/review" element={<QuestionReviewPage />} />

@@ -139,6 +139,23 @@ export function MorePage() {
         </Link>
 
         <Link
+          to="/papers"
+          className="flex min-h-[72px] items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-teal-400 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-600"
+        >
+          <div>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              Previous Year Papers
+            </h2>
+            <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+              Import 25-question papers, verify answer keys, and attempt in original order.
+            </p>
+          </div>
+          <span className="shrink-0 rounded-full bg-teal-100 px-2.5 py-1 text-xs font-semibold text-teal-800 dark:bg-teal-950/70 dark:text-teal-300">
+            Open
+          </span>
+        </Link>
+
+        <Link
           to="/more/lessons"
           className="flex min-h-[72px] items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-teal-400 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-600"
         >

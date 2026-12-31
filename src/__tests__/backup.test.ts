@@ -45,6 +45,7 @@ describe('backup payload validation', () => {
         attempts: 1,
         reviewItems: 0,
         mockTests: 0,
+        papers: 0,
         reports: 1,
         settings: 1,
       });

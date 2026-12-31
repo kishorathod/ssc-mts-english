@@ -77,10 +77,19 @@ All 9 `npm audit` findings were resolved via individual approved major upgrades 
 - Mock submit integration: wrong answers → Mistake Book, skipped → ignored, answered vocab → Vocab Cards
 - Progress screen (`/more/progress`: accuracy & avg time by type weakest first, mock score history)
 
-### Phase 6 — In Progress
+### Phase 6 — Complete & Approved (commit `7fda0f1`, pushed)
 - Grammar lessons (`react-markdown`) linked by `rule` tag — all 17 rule tags covered (`/more/lessons`, `/more/lessons/:rule`), plus missing-rule detection
 - `active_passive`, `direct_indirect` (10 original sample questions each, `checked: false`, added non-destructively → 130 total across all 13 types)
 - Offline PWA (`vite-plugin-pwa`, `registerType: 'prompt'`, `skipWaiting: false` — never auto-reloads or interrupts an active mock test)
-- Rollup `manualChunks` splitting to reduce bundle size warnings
-- Final offline & production build verification
+- Rollup `manualChunks` splitting to eliminate bundle size warnings
 - Note: `vite-plugin-pwa` introduces 4 dev-only moderate audit warnings (`workbox-build` → `glob` → `minimatch`); 0 production vulnerabilities.
+
+### Previous Year Papers Mode — In Progress
+- Import one paper at a time with `name`, `year`, `date`, `shift`, and exactly 25 questions in original order with original option order
+- Duplicate paper rejection (`id` or normalized `name + year + date + shift`)
+- Repeated questions across papers preserved (linked to existing record or scoped ID on collision)
+- Unknown question types and missing lesson tags explicitly reported, never silently dropped
+- Timed mock attempt (`+3 / -1 / 0`), resume/wall-clock timer, single auto-submit, post-test review, wrong answers → Mistake Book, skipped excluded
+- Best score and attempt count per paper
+- Whole-paper answer-key verification (`/papers/:paperId/verify`) before marking paper checked
+- Included in Backup & Restore (v2 with v1 backward compatibility); zero paper content in source code, git, or deployed bundle

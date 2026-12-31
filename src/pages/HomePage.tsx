@@ -20,6 +20,12 @@ const cards = [
     badge: 'Ready',
   },
   {
+    to: '/papers',
+    title: 'Previous Year Papers',
+    detail: 'Import your own 25-question papers (exact order, answer-key verify).',
+    badge: 'Ready',
+  },
+  {
     to: '/more',
     title: 'Import, Review & Backup',
     detail: 'JSON/CSV import, approve/fix questions, single-file backup.',

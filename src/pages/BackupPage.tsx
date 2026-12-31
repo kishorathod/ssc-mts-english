@@ -18,6 +18,7 @@ export function BackupPage() {
     attempts: 0,
     reviewItems: 0,
     mockTests: 0,
+    papers: 0,
     reports: 0,
     settings: 0,
   });
@@ -28,17 +29,27 @@ export function BackupPage() {
 
   const loadCounts = useCallback(async () => {
     await seedSampleQuestions();
-    const [questions, passages, attempts, reviewItems, mockTests, reports, settings] =
+    const [questions, passages, attempts, reviewItems, mockTests, papers, reports, settings] =
       await Promise.all([
         db.questions.count(),
         db.passages.count(),
         db.attempts.count(),
         db.reviewItems.count(),
         db.mockTests.count(),
+        db.papers.count(),
         db.reports.count(),
         db.settings.count(),
       ]);
-    setCounts({ questions, passages, attempts, reviewItems, mockTests, reports, settings });
+    setCounts({
+      questions,
+      passages,
+      attempts,
+      reviewItems,
+      mockTests,
+      papers,
+      reports,
+      settings,
+    });
   }, []);
 
   useEffect(() => {
@@ -63,7 +74,7 @@ export function BackupPage() {
       anchor.remove();
       URL.revokeObjectURL(url);
       setStatusMessage(
-        `Exported backup with ${payload.questions.length} questions, ${payload.passages.length} passages, ${payload.attempts.length} attempts, ${payload.reviewItems.length} review items, and ${payload.reports.length} reports.`,
+        `Exported backup with ${payload.questions.length} questions, ${payload.passages.length} passages, ${payload.papers.length} papers, ${payload.attempts.length} attempts, ${payload.reviewItems.length} review items, and ${payload.reports.length} reports.`,
       );
     } finally {
       setBusy(false);
@@ -98,7 +109,7 @@ export function BackupPage() {
       setPendingRestore(null);
       await loadCounts();
       setStatusMessage(
-        `Backup restored: ${restoredCounts.questions} questions, ${restoredCounts.passages} passages, ${restoredCounts.attempts} attempts, ${restoredCounts.reviewItems} review items, and ${restoredCounts.reports} reports.`,
+        `Backup restored: ${restoredCounts.questions} questions, ${restoredCounts.passages} passages, ${restoredCounts.papers} papers, ${restoredCounts.attempts} attempts, ${restoredCounts.reviewItems} review items, and ${restoredCounts.reports} reports.`,
       );
     } catch (err) {
       setRestoreError(
@@ -164,6 +175,12 @@ export function BackupPage() {
               {counts.mockTests}
             </p>
             <p className="text-[11px] text-slate-600 dark:text-slate-400">Mock Tests</p>
+          </div>
+          <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
+            <p className="text-base font-bold text-slate-900 dark:text-slate-50">
+              {counts.papers}
+            </p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">Papers</p>
           </div>
           <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
             <p className="text-base font-bold text-slate-900 dark:text-slate-50">
