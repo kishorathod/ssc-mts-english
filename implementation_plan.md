@@ -13,10 +13,11 @@ Single-user, mobile-first, offline-capable web app for preparing for the English
 - **Viewport target**: Mobile-first (`390×844`), light & dark mode, tap targets `>= 44×44 px`
 
 ## Core Architecture
-- **Frontend**: React 18 + TypeScript + Vite 6 + Tailwind CSS 3 + React Router 6 (`HashRouter`)
+- **Frontend**: React 18 + TypeScript + Vite 6 + Tailwind CSS 3 + React Router 7 (`HashRouter`)
 - **Storage**: IndexedDB via Dexie 4 (`questions`, `passages`, `attempts`, `reviewItems`, `mockTests`, `reports`, `settings`)
-- **Validation**: Zod 3 (strict canonical `Question` and `Passage` schemas; `reports` kept in separate table)
-- **Testing**: Vitest (unit tests) + Playwright (E2E at `390×844`)
+- **Validation**: Zod 4 (strict canonical `Question` and `Passage` schemas; `reports` kept in separate table)
+- **CSV Parsing**: `papaparse` (Phase 2)
+- **Testing**: Vitest 4 (unit tests) + Playwright (E2E at `390×844`)
 - **Hosting**: Static build deployed to Cloudflare Pages (Phase 2)
 
 ## Data & Behavior Rules
@@ -34,28 +35,30 @@ Single-user, mobile-first, offline-capable web app for preparing for the English
 - Vocabulary cards built from `synonym`, `antonym`, `idiom`, `one_word` — added only after answered once
 - Mock tests: `checked: true` and non-reported questions only, passage groups kept together, no explanations during test
 
-## Dependency Audit Notes (Pending Approval)
-No `--force` upgrades are run automatically. All 9 reported `npm audit` items require major version upgrades and await explicit user approval:
-- **Runtime / built app (`3`)**: `zod` (3 → 4, high), `react-router` / `react-router-dom` (6 → 7, high/moderate)
-- **Dev tools only (`6`)**: `vitest` (2 → 4, critical), `tinypool`, nested `vite@5.4.21`, `@vitest/mocker`, nested `esbuild@0.21.5`, `vite-node`
+## Dependency Audit Notes — Resolved
+All 9 `npm audit` findings were resolved via individual approved major upgrades (no `--force`):
+- `vitest@4.1.12` (commit `016e438`) — resolved 6 dev-only advisories
+- `zod@4.6.7` (commit `99ca3ad`) — resolved `GHSA-mrhx-c7xc-m3w5`
+- `react-router-dom@7.18.8` (commit `dd328bc`) — resolved `react-router` advisories
+- Post-upgrade `npm audit`: **0 vulnerabilities**
 
 ## Phases
 
 ### Phase 0 — Complete & Approved (commit `599e1c1`)
 - Project setup, `AGENTS.md`, `.gitignore`, canonical schemas (`src/schemas/question.ts`), Dexie DB (`src/db/database.ts`), pure helpers (`scoring.ts`, `schedule.ts`, `shuffle.ts`), mobile-first shell (`Layout`, `HomePage`, placeholders), unit & E2E tests.
 
-### Phase 1 — In Progress
+### Phase 1 — Complete & Approved (commit `0868d9f`)
 - 50 original sample questions (`10` each): `spot_error`, `fill_blank`, `sentence_improvement`, `synonym`, `antonym` (all `checked: false`, `source: 'original-sample'`, `passageId: null`)
-- Idempotent DB seeding + report storage (`db.reports` with `status: 'open' | 'resolved'`)
+- Idempotent atomic DB seeding + report storage (`db.reports` with `status: 'open' | 'resolved'`)
 - Topic Practice quiz screen (`/practice`): type selector, count selector (`10 / 20 / 30`) with clear shortage notice, `unchecked` badge, shuffled options respecting pinned rules, instant explanation + `rule` tag, score delta (`+3 / -1 / 0`), skip/next, report-question dialog (hides question from future practice), session summary
 - Unit tests for Phase 1 questions & practice session helpers + Playwright E2E test at `390×844` (light & dark mode)
 
-### Phase 2 — Planned
-- `one_word`, `idiom`, `spelling` (10 sample questions each)
-- JSON/CSV import (`papaparse`) with Zod validation & duplicate detection
+### Phase 2 — In Progress
+- `one_word`, `idiom`, `spelling` (10 original sample questions each, all `checked: false`)
+- JSON/CSV import (`papaparse`) with Zod validation & duplicate detection (by `id` OR normalized `prompt + options + passageId`; never `prompt` alone)
 - Review screen (approve `checked: true`, edit unchecked, resolve reported)
-- Export / restore backup (single JSON file)
-- First deploy to Cloudflare Pages
+- Export / restore backup (single JSON file, Zod-validated — must work before deployment)
+- First deploy to Cloudflare Pages (user handles login/account steps directly)
 
 ### Phase 3 — Planned
 - `cloze`, `comprehension` (10 questions + at least 2 passages each), `para_jumble` (10 questions)

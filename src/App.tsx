@@ -2,9 +2,13 @@ import { useEffect, useState } from 'react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { applyTheme, getInitialTheme, type ThemeMode } from './lib/theme';
+import { BackupPage } from './pages/BackupPage';
 import { HomePage } from './pages/HomePage';
+import { ImportPage } from './pages/ImportPage';
+import { MorePage } from './pages/MorePage';
 import { PhasePlaceholderPage } from './pages/PhasePlaceholderPage';
 import { PracticePage } from './pages/PracticePage';
+import { QuestionReviewPage } from './pages/QuestionReviewPage';
 
 export function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
@@ -43,16 +47,10 @@ export function App() {
               />
             }
           />
-          <Route
-            path="/more"
-            element={
-              <PhasePlaceholderPage
-                title="Manage & Learn"
-                phase={2}
-                description="Import (JSON/CSV), Question Review & Fix, Export/Restore backup (Phase 2), Progress (Phase 5), and Grammar Lessons (Phase 6)."
-              />
-            }
-          />
+          <Route path="/more" element={<MorePage />} />
+          <Route path="/more/import" element={<ImportPage />} />
+          <Route path="/more/review" element={<QuestionReviewPage />} />
+          <Route path="/more/backup" element={<BackupPage />} />
         </Route>
       </Routes>
     </HashRouter>

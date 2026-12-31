@@ -1,22 +1,31 @@
 import { db, type SscMtsDatabase } from './database';
 import { PHASE_1_SAMPLE_QUESTIONS } from '../data/phase1Questions';
+import { PHASE_2_SAMPLE_QUESTIONS } from '../data/phase2Questions';
+import type { Question } from '../schemas/question';
+
+export const ALL_SAMPLE_QUESTIONS: Question[] = [
+  ...PHASE_1_SAMPLE_QUESTIONS,
+  ...PHASE_2_SAMPLE_QUESTIONS,
+];
 
 /**
- * Inserts Phase 1 sample questions atomically inside a Dexie rw transaction
- * without overwriting any existing records (so future user edits or
- * `checked: true` approvals are preserved, and concurrent StrictMode mounts
- * never race).
+ * Inserts sample questions atomically inside a Dexie rw transaction without
+ * overwriting any existing records (so user edits and `checked: true` approvals
+ * are preserved, and concurrent React StrictMode mounts never race).
  */
-export async function seedPhase1Questions(database: SscMtsDatabase = db): Promise<number> {
+export async function seedSampleQuestions(database: SscMtsDatabase = db): Promise<number> {
   return database.transaction('rw', database.questions, async () => {
     const existingKeys = new Set(await database.questions.toCollection().primaryKeys());
-    const missing = PHASE_1_SAMPLE_QUESTIONS.filter((q) => !existingKeys.has(q.id));
+    const missing = ALL_SAMPLE_QUESTIONS.filter((q) => !existingKeys.has(q.id));
     if (missing.length > 0) {
       await database.questions.bulkAdd(missing);
     }
     return missing.length;
   });
 }
+
+/** Backwards-compatible alias kept for callers expecting the Phase 1 name. */
+export const seedPhase1Questions = seedSampleQuestions;
 
 export async function getOpenReportedQuestionIds(
   database: SscMtsDatabase = db,

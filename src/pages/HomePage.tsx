@@ -23,7 +23,7 @@ const cards = [
     to: '/more',
     title: 'Import, Review & Backup',
     detail: 'JSON/CSV import, approve/fix questions, single-file backup.',
-    badge: 'Phase 2',
+    badge: 'Ready',
   },
 ];
 
@@ -62,7 +62,7 @@ export function HomePage() {
       </div>
 
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        Phase 1 active: Topic Practice with 50 original unchecked sample questions and report button.
+        Phase 2 active: 8 practice types (80 original sample questions), JSON/CSV import, review &amp; fix, and backup/restore.
       </p>
     </section>
   );

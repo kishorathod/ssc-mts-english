@@ -3,11 +3,15 @@ import {
   PHASE_1_QUESTION_TYPES,
   type Phase1QuestionType,
 } from '../data/phase1Questions';
+import {
+  PHASE_2_QUESTION_TYPES,
+  type Phase2QuestionType,
+} from '../data/phase2Questions';
 import { db } from '../db/database';
 import {
   createQuestionReport,
   getOpenReportedQuestionIds,
-  seedPhase1Questions,
+  seedSampleQuestions,
 } from '../db/seed';
 import {
   PRACTICE_COUNT_OPTIONS,
@@ -29,6 +33,13 @@ interface SessionAnswerRecord {
   delta: number;
 }
 
+const AVAILABLE_PRACTICE_TYPES = [
+  ...PHASE_1_QUESTION_TYPES,
+  ...PHASE_2_QUESTION_TYPES,
+] as const;
+
+type PracticeType = Phase1QuestionType | Phase2QuestionType;
+
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 
 export function PracticePage() {
@@ -37,7 +48,7 @@ export function PracticePage() {
   const [allQuestions, setAllQuestions] = useState<Question[]>([]);
   const [openReportedIds, setOpenReportedIds] = useState<Set<string>>(new Set());
 
-  const [selectedType, setSelectedType] = useState<Phase1QuestionType>('spot_error');
+  const [selectedType, setSelectedType] = useState<PracticeType>('spot_error');
   const [selectedCount, setSelectedCount] = useState<PracticeCount>(10);
 
   const [session, setSession] = useState<PracticeSession | null>(null);
@@ -57,7 +68,7 @@ export function PracticePage() {
   const loadData = useCallback(async () => {
     try {
       setLoadError(null);
-      await seedPhase1Questions();
+      await seedSampleQuestions();
       const [questions, reported] = await Promise.all([
         db.questions.toArray(),
         getOpenReportedQuestionIds(),
@@ -75,12 +86,12 @@ export function PracticePage() {
     void loadData();
   }, [loadData]);
 
-  const countByType = (type: Phase1QuestionType): number =>
+  const countByType = (type: PracticeType): number =>
     allQuestions.filter((q) => q.type === type && !openReportedIds.has(q.id)).length;
 
   const selectedTypeAvailable = countByType(selectedType);
 
-  const startSession = (type: Phase1QuestionType = selectedType, count: PracticeCount = selectedCount) => {
+  const startSession = (type: PracticeType = selectedType, count: PracticeCount = selectedCount) => {
     const built = buildPracticeSession({
       questions: allQuestions,
       openReportedIds,
@@ -300,8 +311,8 @@ export function PracticePage() {
         <div className="grid gap-3 pt-1">
           <button
             type="button"
-            disabled={countByType(session.type as Phase1QuestionType) === 0}
-            onClick={() => startSession(session.type as Phase1QuestionType, selectedCount)}
+            disabled={countByType(session.type as PracticeType) === 0}
+            onClick={() => startSession(session.type as PracticeType, selectedCount)}
             className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-teal-600 px-4 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Practice Again
@@ -563,7 +574,7 @@ export function PracticePage() {
           Question Type
         </h2>
         <div className="grid gap-2.5">
-          {PHASE_1_QUESTION_TYPES.map((type) => {
+          {AVAILABLE_PRACTICE_TYPES.map((type) => {
             const available = countByType(type);
             const active = selectedType === type;
             return (
