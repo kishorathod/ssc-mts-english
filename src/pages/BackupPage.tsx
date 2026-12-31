@@ -161,6 +161,12 @@ export function BackupPage() {
           </div>
           <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
             <p className="text-base font-bold text-slate-900 dark:text-slate-50">
+              {counts.mockTests}
+            </p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">Mock Tests</p>
+          </div>
+          <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
+            <p className="text-base font-bold text-slate-900 dark:text-slate-50">
               {counts.reports}
             </p>
             <p className="text-[11px] text-slate-600 dark:text-slate-400">Reports</p>

@@ -17,7 +17,7 @@ const cards = [
     to: '/mock',
     title: 'Mock Test',
     detail: '25 checked questions, 75 marks (+3 / -1 / 0), 20 min timer.',
-    badge: 'Phase 5',
+    badge: 'Ready',
   },
   {
     to: '/more',
@@ -62,7 +62,7 @@ export function HomePage() {
       </div>
 
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        Phase 4 active: Mistake Book (including passages) and Vocabulary Cards with 1 / 3 / 7 / 15 day spaced review.
+        Phase 5 active: Timed Mock Test (resume, single auto-submit, checked-only) and Progress screen.
       </p>
     </section>
   );

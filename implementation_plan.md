@@ -66,15 +66,16 @@ All 9 `npm audit` findings were resolved via individual approved major upgrades 
 - Non-destructive seeding so existing users receive new passages/questions without losing progress, edits, or approvals
 - Passage support across import, review/edit, and backup/restore validation
 
-### Phase 4 — In Progress
+### Phase 4 — Complete & Approved (commit `2ade3be`, pushed)
 - Mistake book (auto-populated on wrong answers including passage questions; skipped questions never added; shows passage during review; reported questions stay hidden)
 - Vocabulary cards (from `synonym`, `antonym`, `idiom`, `one_word`, added only after answered once)
 - Shared `1, 3, 7, 15` day → `mastered` review schedule with early-correct guard and wrong reset
 - Backup & restore preserve full `reviewItems` schedule (verified with controllable clock tests)
 
-### Phase 5 — Planned
-- Mock test screen (25 mixed `checked: true` non-reported questions, adjustable timer default 20 min, palette, mark for review, post-test review)
-- Progress screen (accuracy & avg time by type, weakest first)
+### Phase 5 — In Progress
+- Mock test screen (up to 25 mixed `checked: true` non-reported questions, passage questions kept together intact even when filling 25, adjustable timer default 20 min, wall-clock timer surviving refresh/lock/app switch, unfinished mock resume, single idempotent auto-submit, palette, mark for review, no explanations during test, post-test review)
+- Mock submit integration: wrong answers → Mistake Book, skipped → ignored, answered vocab → Vocab Cards
+- Progress screen (`/more/progress`: accuracy & avg time by type weakest first, mock score history)
 
 ### Phase 6 — Planned
 - Lessons (`react-markdown` notes linked by `rule` tag)

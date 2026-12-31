@@ -5,9 +5,10 @@ import { applyTheme, getInitialTheme, type ThemeMode } from './lib/theme';
 import { BackupPage } from './pages/BackupPage';
 import { HomePage } from './pages/HomePage';
 import { ImportPage } from './pages/ImportPage';
+import { MockPage } from './pages/MockPage';
 import { MorePage } from './pages/MorePage';
-import { PhasePlaceholderPage } from './pages/PhasePlaceholderPage';
 import { PracticePage } from './pages/PracticePage';
+import { ProgressPage } from './pages/ProgressPage';
 import { QuestionReviewPage } from './pages/QuestionReviewPage';
 import { ReviewPage } from './pages/ReviewPage';
 
@@ -29,20 +30,12 @@ export function App() {
           <Route index element={<HomePage />} />
           <Route path="/practice" element={<PracticePage />} />
           <Route path="/review" element={<ReviewPage />} />
-          <Route
-            path="/mock"
-            element={
-              <PhasePlaceholderPage
-                title="Mock Test"
-                phase={5}
-                description="25 mixed checked-only questions, adjustable timer (default 20 min), palette, mark for review, and post-test review."
-              />
-            }
-          />
+          <Route path="/mock" element={<MockPage />} />
           <Route path="/more" element={<MorePage />} />
           <Route path="/more/import" element={<ImportPage />} />
           <Route path="/more/review" element={<QuestionReviewPage />} />
           <Route path="/more/backup" element={<BackupPage />} />
+          <Route path="/more/progress" element={<ProgressPage />} />
         </Route>
       </Routes>
     </HashRouter>
