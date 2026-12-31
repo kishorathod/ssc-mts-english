@@ -4,6 +4,7 @@ import { Layout } from './components/Layout';
 import { applyTheme, getInitialTheme, type ThemeMode } from './lib/theme';
 import { BackupPage } from './pages/BackupPage';
 import { HomePage } from './pages/HomePage';
+import { requestPersistentStorage } from './lib/storagePersistence';
 import { ImportPage } from './pages/ImportPage';
 import { LessonsPage } from './pages/LessonsPage';
 import { MockPage } from './pages/MockPage';
@@ -22,6 +23,11 @@ export function App() {
   useEffect(() => {
     applyTheme(theme);
   }, [theme]);
+
+  // Ask browser for persistent storage once so IndexedDB is less likely to be evicted.
+  useEffect(() => {
+    void requestPersistentStorage();
+  }, []);
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'light' ? 'dark' : 'light'));

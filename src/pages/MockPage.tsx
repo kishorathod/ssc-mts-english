@@ -31,6 +31,7 @@ const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 
 export function MockPage() {
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [passages, setPassages] = useState<Passage[]>([]);
   const [openReportedIds, setOpenReportedIds] = useState<Set<string>>(new Set());
@@ -48,10 +49,18 @@ export function MockPage() {
   const [autoSubmittedNotice, setAutoSubmittedNotice] = useState(false);
 
   const submittingRef = useRef(false);
+  const mountedRef = useRef(true);
   const activeSessionRef = useRef<ActiveMockSession | null>(null);
   const questionEnteredAtRef = useRef<number>(Date.now());
 
   activeSessionRef.current = activeSession;
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
 
   const questionsById = new Map(questions.map((q) => [q.id, q]));
   const passagesById = new Map(passages.map((p) => [p.id, p]));
@@ -97,35 +106,50 @@ export function MockPage() {
   );
 
   const loadAll = useCallback(async () => {
-    await seedSampleQuestions();
-    const [allQuestions, allPassages, reported, savedSession, pastMocks] =
-      await Promise.all([
-        db.questions.toArray(),
-        db.passages.toArray(),
-        getOpenReportedQuestionIds(),
-        loadActiveMockSession(),
-        db.mockTests.orderBy('startedAt').reverse().toArray(),
-      ]);
+    setLoading(true);
+    setLoadError(null);
+    try {
+      await seedSampleQuestions();
+      const [allQuestions, allPassages, reported, savedSession, pastMocks] =
+        await Promise.all([
+          db.questions.toArray(),
+          db.passages.toArray(),
+          getOpenReportedQuestionIds(),
+          loadActiveMockSession(),
+          db.mockTests.orderBy('startedAt').reverse().toArray(),
+        ]);
 
-    setQuestions(allQuestions);
-    setPassages(allPassages);
-    setOpenReportedIds(reported);
-    setHistory(pastMocks);
+      if (!mountedRef.current) return;
 
-    if (savedSession) {
-      const now = Date.now();
-      if (isMockExpired(savedSession, now)) {
-        // Time elapsed while away/closed -> auto-submit exactly once.
-        questionEnteredAtRef.current = now;
-        await performFinalize(savedSession, true);
-      } else {
-        setActiveSession(savedSession);
-        setRemainingMs(getRemainingTimeMs(savedSession, now));
-        questionEnteredAtRef.current = now;
+      setQuestions(allQuestions);
+      setPassages(allPassages);
+      setOpenReportedIds(reported);
+      setHistory(pastMocks);
+
+      if (savedSession) {
+        const now = Date.now();
+        if (isMockExpired(savedSession, now)) {
+          // Time elapsed while away/closed -> auto-submit exactly once.
+          questionEnteredAtRef.current = now;
+          await performFinalize(savedSession, true);
+        } else {
+          setActiveSession(savedSession);
+          setRemainingMs(getRemainingTimeMs(savedSession, now));
+          questionEnteredAtRef.current = now;
+        }
+      }
+    } catch (err) {
+      if (!mountedRef.current) return;
+      setLoadError(
+        err instanceof Error
+          ? err.message
+          : 'Could not open local storage. Please tap Retry.',
+      );
+    } finally {
+      if (mountedRef.current) {
+        setLoading(false);
       }
     }
-
-    setLoading(false);
   }, [performFinalize]);
 
   useEffect(() => {
@@ -264,6 +288,27 @@ export function MockPage() {
     return (
       <section className="rounded-2xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
         <p className="text-sm text-slate-600 dark:text-slate-400">Loading mock test...</p>
+      </section>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <section className="space-y-3 rounded-2xl border border-rose-200 bg-rose-50 p-5 dark:border-rose-900 dark:bg-rose-950/40">
+        <h1 className="text-lg font-bold text-slate-900 dark:text-slate-50">
+          Could not load mock test
+        </h1>
+        <p className="text-sm text-rose-800 dark:text-rose-200">{loadError}</p>
+        <p className="text-xs text-slate-600 dark:text-slate-400">
+          Your saved approvals have not been deleted. Try reloading your local database below.
+        </p>
+        <button
+          type="button"
+          onClick={() => void loadAll()}
+          className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-teal-600 px-4 text-sm font-semibold text-white hover:bg-teal-700"
+        >
+          Retry
+        </button>
       </section>
     );
   }
@@ -730,12 +775,23 @@ export function MockPage() {
         )}
 
         {checkedCount === 0 && (
-          <Link
-            to="/more/review"
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-teal-600 bg-teal-50 px-4 text-xs font-semibold text-teal-800 dark:border-teal-500 dark:bg-teal-950/60 dark:text-teal-200"
-          >
-            Go to Review &amp; Fix to Approve Questions
-          </Link>
+          <div className="space-y-2">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              If you previously approved questions on this device, the browser may have cleared
+              local storage after inactivity or you may be opening a different browser / URL.
+              Restore your latest backup under{' '}
+              <Link to="/more/backup" className="font-semibold text-teal-700 underline dark:text-teal-400">
+                More → Backup &amp; Restore
+              </Link>
+              .
+            </p>
+            <Link
+              to="/more/review"
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-teal-600 bg-teal-50 px-4 text-xs font-semibold text-teal-800 dark:border-teal-500 dark:bg-teal-950/60 dark:text-teal-200"
+            >
+              Go to Review &amp; Fix to Approve Questions
+            </Link>
+          </div>
         )}
       </div>
 

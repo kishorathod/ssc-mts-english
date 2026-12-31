@@ -10,6 +10,11 @@ import {
   type BackupCounts,
   type BackupPayload,
 } from '../lib/backup';
+import {
+  checkStoragePersistence,
+  requestPersistentStorage,
+  type StoragePersistenceStatus,
+} from '../lib/storagePersistence';
 
 export function BackupPage() {
   const [counts, setCounts] = useState<BackupCounts>({
@@ -25,6 +30,8 @@ export function BackupPage() {
   const [pendingRestore, setPendingRestore] = useState<BackupPayload | null>(null);
   const [restoreError, setRestoreError] = useState<string | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [storageStatus, setStorageStatus] =
+    useState<StoragePersistenceStatus | null>(null);
   const [busy, setBusy] = useState(false);
 
   const loadCounts = useCallback(async () => {
@@ -54,7 +61,13 @@ export function BackupPage() {
 
   useEffect(() => {
     void loadCounts();
+    void checkStoragePersistence().then(setStorageStatus);
   }, [loadCounts]);
+
+  const handleRequestPersistence = async () => {
+    const next = await requestPersistentStorage();
+    setStorageStatus(next);
+  };
 
   const handleExport = async () => {
     setBusy(true);
@@ -139,6 +152,43 @@ export function BackupPage() {
         >
           Back
         </Link>
+      </div>
+
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50">
+            Storage Protection
+          </h2>
+          {storageStatus && (
+            <span
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                storageStatus === 'persisted'
+                  ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                  : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+              }`}
+            >
+              {storageStatus === 'persisted'
+                ? 'Persistent'
+                : storageStatus === 'not-persisted'
+                  ? 'Not guaranteed'
+                  : 'Browser managed'}
+            </span>
+          )}
+        </div>
+        <p className="text-xs text-slate-600 dark:text-slate-400">
+          {storageStatus === 'persisted'
+            ? 'Your browser granted persistent storage to help protect approvals and progress from automatic cleanup.'
+            : 'Some browsers may clear IndexedDB after inactivity or low disk space. Request persistent storage and keep a JSON backup.'}
+        </p>
+        {storageStatus === 'not-persisted' && (
+          <button
+            type="button"
+            onClick={() => void handleRequestPersistence()}
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-teal-600 bg-teal-50 px-4 text-xs font-semibold text-teal-800 hover:bg-teal-100 dark:border-teal-500 dark:bg-teal-950/60 dark:text-teal-200"
+          >
+            Request Persistent Storage
+          </button>
+        )}
       </div>
 
       <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
@@ -232,8 +282,9 @@ export function BackupPage() {
             </p>
             <p className="text-xs text-amber-800 dark:text-amber-300">
               {pendingCounts.questions} questions, {pendingCounts.passages} passages,{' '}
-              {pendingCounts.attempts} attempts, {pendingCounts.reviewItems} review items,{' '}
-              {pendingCounts.mockTests} mock tests, {pendingCounts.reports} reports.
+              {pendingCounts.papers} papers, {pendingCounts.attempts} attempts,{' '}
+              {pendingCounts.reviewItems} review items, {pendingCounts.mockTests} mock tests,{' '}
+              {pendingCounts.reports} reports.
             </p>
             <div className="flex gap-2">
               <button
