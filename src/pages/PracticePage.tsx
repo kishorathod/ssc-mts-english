@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   PHASE_1_QUESTION_TYPES,
   type Phase1QuestionType,
@@ -11,6 +12,10 @@ import {
   PHASE_3_PASSAGE_TYPES,
   PHASE_3_SINGLE_TYPES,
 } from '../data/phase3Questions';
+import {
+  PHASE_6_QUESTION_TYPES,
+  type Phase6QuestionType,
+} from '../data/phase6Questions';
 import { db } from '../db/database';
 import { recordPracticeAttemptWithReview } from '../db/reviewStore';
 import {
@@ -43,6 +48,7 @@ interface SessionAnswerRecord {
 const AVAILABLE_PRACTICE_TYPES = [
   ...PHASE_1_QUESTION_TYPES,
   ...PHASE_2_QUESTION_TYPES,
+  ...PHASE_6_QUESTION_TYPES,
   ...PHASE_3_SINGLE_TYPES,
   ...PHASE_3_PASSAGE_TYPES,
 ] as const;
@@ -50,6 +56,7 @@ const AVAILABLE_PRACTICE_TYPES = [
 type PracticeType =
   | Phase1QuestionType
   | Phase2QuestionType
+  | Phase6QuestionType
   | (typeof PHASE_3_SINGLE_TYPES)[number]
   | (typeof PHASE_3_PASSAGE_TYPES)[number];
 
@@ -587,9 +594,12 @@ export function PracticePage() {
                     ? '-1 Wrong'
                     : '0 Skipped'}
               </span>
-              <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-900/70 dark:text-slate-300">
+              <Link
+                to={`/more/lessons/${encodeURIComponent(question.rule)}`}
+                className="rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-semibold text-teal-700 underline-offset-2 hover:underline dark:bg-slate-900/70 dark:text-teal-300"
+              >
                 Rule: {question.rule}
-              </span>
+              </Link>
             </div>
             <p className="text-sm leading-relaxed text-slate-800 dark:text-slate-200">
               {question.explanation}

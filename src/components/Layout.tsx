@@ -1,5 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import type { ThemeMode } from '../lib/theme';
+import { UpdateBanner } from './UpdateBanner';
 
 interface LayoutProps {
   theme: ThemeMode;
@@ -32,6 +33,8 @@ export function Layout({ theme, onToggleTheme }: LayoutProps) {
           </button>
         </div>
       </header>
+
+      <UpdateBanner />
 
       <main className="mx-auto w-full max-w-2xl flex-1 px-4 pb-24 pt-5">
         <Outlet />

@@ -68,11 +68,11 @@ test.describe('Phase 3 Passage Mode, para_jumble & non-destructive seeding (390x
       });
     });
 
-    // Reload /#/more and verify non-destructive seeding: 110 questions, 4 passages, 109 unchecked
+    // Reload /#/more and verify non-destructive seeding: 130 questions, 4 passages, 129 unchecked
     await page.goto('/#/more');
-    await expect(page.getByText('110', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('130', { exact: true }).first()).toBeVisible();
     await expect(page.getByText('4', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('109', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('129', { exact: true }).first()).toBeVisible();
 
     // Verify user-edited approved question survived untouched
     await page.goto('/#/more/review');
@@ -80,7 +80,7 @@ test.describe('Phase 3 Passage Mode, para_jumble & non-destructive seeding (390x
     await expect(page.getByText('User-edited prompt for Brief')).toBeVisible();
 
     // Verify passage preview works in Review screen
-    await page.getByRole('button', { name: /Unchecked \(109\)/i }).click();
+    await page.getByRole('button', { name: /Unchecked \(129\)/i }).click();
     await page.getByLabel('Filter type:').selectOption('cloze');
     await expect(page.getByText(/Passage: The Morning Train/i).first()).toBeVisible();
 
@@ -145,6 +145,6 @@ test.describe('Phase 3 Passage Mode, para_jumble & non-destructive seeding (390x
     await expect(page.getByText(/Passages: 1 new/i)).toBeVisible();
     await page.getByRole('button', { name: /Import 1 Valid Question/i }).click();
     await expect(page.getByText(/Imported 1 question and 1 passage/i)).toBeVisible();
-    await expect(page.getByText('Current bank: 111 questions · 5 passages')).toBeVisible();
+    await expect(page.getByText('Current bank: 131 questions · 5 passages')).toBeVisible();
   });
 });

@@ -433,7 +433,13 @@ export function MockPage() {
                   <span className="font-semibold text-slate-700 dark:text-slate-300">
                     Explanation:
                   </span>{' '}
-                  {q.explanation} <span className="text-slate-500">({q.rule})</span>
+                  {q.explanation}{' '}
+                  <Link
+                    to={`/more/lessons/${encodeURIComponent(q.rule)}`}
+                    className="font-semibold text-teal-700 underline-offset-2 hover:underline dark:text-teal-300"
+                  >
+                    (Rule: {q.rule})
+                  </Link>
                 </p>
               </article>
             );

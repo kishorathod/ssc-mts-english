@@ -487,9 +487,12 @@ export function ReviewPage() {
               >
                 {lastFeedback.isCorrect ? 'Correct' : 'Wrong'}
               </span>
-              <span className="rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-medium text-slate-700 dark:bg-slate-900/70 dark:text-slate-300">
+              <Link
+                to={`/more/lessons/${encodeURIComponent(question.rule)}`}
+                className="rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-semibold text-teal-700 underline-offset-2 hover:underline dark:bg-slate-900/70 dark:text-teal-300"
+              >
                 Rule: {question.rule}
-              </span>
+              </Link>
             </div>
             <p className="text-xs font-semibold text-slate-800 dark:text-slate-100">
               {lastFeedback.message}

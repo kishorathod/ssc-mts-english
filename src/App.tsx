@@ -5,6 +5,7 @@ import { applyTheme, getInitialTheme, type ThemeMode } from './lib/theme';
 import { BackupPage } from './pages/BackupPage';
 import { HomePage } from './pages/HomePage';
 import { ImportPage } from './pages/ImportPage';
+import { LessonsPage } from './pages/LessonsPage';
 import { MockPage } from './pages/MockPage';
 import { MorePage } from './pages/MorePage';
 import { PracticePage } from './pages/PracticePage';
@@ -36,6 +37,8 @@ export function App() {
           <Route path="/more/review" element={<QuestionReviewPage />} />
           <Route path="/more/backup" element={<BackupPage />} />
           <Route path="/more/progress" element={<ProgressPage />} />
+          <Route path="/more/lessons" element={<LessonsPage />} />
+          <Route path="/more/lessons/:rule" element={<LessonsPage />} />
         </Route>
       </Routes>
     </HashRouter>

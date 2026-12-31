@@ -138,14 +138,22 @@ export function MorePage() {
           </span>
         </Link>
 
-        <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-900/50">
-          <p className="text-sm font-medium text-slate-700 dark:text-slate-300">
-            Coming in Phase 6
-          </p>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Grammar Lessons linked by rule tag, Active/Passive, Direct/Indirect, and offline PWA.
-          </p>
-        </div>
+        <Link
+          to="/more/lessons"
+          className="flex min-h-[72px] items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-teal-400 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-600"
+        >
+          <div>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              Grammar Lessons
+            </h2>
+            <p className="mt-0.5 text-sm text-slate-600 dark:text-slate-400">
+              Concise Markdown notes linked directly by question rule tags.
+            </p>
+          </div>
+          <span className="shrink-0 rounded-full bg-teal-100 px-2.5 py-1 text-xs font-semibold text-teal-800 dark:bg-teal-950/70 dark:text-teal-300">
+            Open
+          </span>
+        </Link>
       </div>
     </section>
   );

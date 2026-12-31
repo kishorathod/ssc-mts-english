@@ -62,7 +62,7 @@ export function HomePage() {
       </div>
 
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        Phase 5 active: Timed Mock Test (resume, single auto-submit, checked-only) and Progress screen.
+        All 13 SSC MTS question types ready (130 original sample questions, 4 passages), 17 linked grammar lessons, and offline PWA support.
       </p>
     </section>
   );

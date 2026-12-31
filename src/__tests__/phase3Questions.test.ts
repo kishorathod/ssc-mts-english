@@ -66,8 +66,8 @@ describe('Phase 3 sample passages and questions', () => {
     }
   });
 
-  it('keeps 110 unique questions across Phases 1, 2, and 3 combined', () => {
-    expect(ALL_SAMPLE_QUESTIONS).toHaveLength(110);
+  it('keeps unique IDs and content across the full sample bank', () => {
+    expect(ALL_SAMPLE_QUESTIONS.length).toBeGreaterThanOrEqual(110);
     const ids = new Set<string>();
     const keys = new Set<string>();
 

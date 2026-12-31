@@ -72,13 +72,15 @@ All 9 `npm audit` findings were resolved via individual approved major upgrades 
 - Shared `1, 3, 7, 15` day → `mastered` review schedule with early-correct guard and wrong reset
 - Backup & restore preserve full `reviewItems` schedule (verified with controllable clock tests)
 
-### Phase 5 — In Progress
+### Phase 5 — Complete & Approved (commit `9946ebe`, pushed)
 - Mock test screen (up to 25 mixed `checked: true` non-reported questions, passage questions kept together intact even when filling 25, adjustable timer default 20 min, wall-clock timer surviving refresh/lock/app switch, unfinished mock resume, single idempotent auto-submit, palette, mark for review, no explanations during test, post-test review)
 - Mock submit integration: wrong answers → Mistake Book, skipped → ignored, answered vocab → Vocab Cards
 - Progress screen (`/more/progress`: accuracy & avg time by type weakest first, mock score history)
 
-### Phase 6 — Planned
-- Lessons (`react-markdown` notes linked by `rule` tag)
-- `active_passive`, `direct_indirect` (10 sample questions each)
-- Offline PWA (`vite-plugin-pwa`)
-- Final deploy check
+### Phase 6 — In Progress
+- Grammar lessons (`react-markdown`) linked by `rule` tag — all 17 rule tags covered (`/more/lessons`, `/more/lessons/:rule`), plus missing-rule detection
+- `active_passive`, `direct_indirect` (10 original sample questions each, `checked: false`, added non-destructively → 130 total across all 13 types)
+- Offline PWA (`vite-plugin-pwa`, `registerType: 'prompt'`, `skipWaiting: false` — never auto-reloads or interrupts an active mock test)
+- Rollup `manualChunks` splitting to reduce bundle size warnings
+- Final offline & production build verification
+- Note: `vite-plugin-pwa` introduces 4 dev-only moderate audit warnings (`workbox-build` → `glob` → `minimatch`); 0 production vulnerabilities.

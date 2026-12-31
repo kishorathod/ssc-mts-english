@@ -5,6 +5,7 @@ import {
   PHASE_3_SAMPLE_PASSAGES,
   PHASE_3_SAMPLE_QUESTIONS,
 } from '../data/phase3Questions';
+import { PHASE_6_SAMPLE_QUESTIONS } from '../data/phase6Questions';
 import type { Passage, Question } from '../schemas/question';
 
 export const ALL_SAMPLE_PASSAGES: Passage[] = [...PHASE_3_SAMPLE_PASSAGES];
@@ -13,6 +14,7 @@ export const ALL_SAMPLE_QUESTIONS: Question[] = [
   ...PHASE_1_SAMPLE_QUESTIONS,
   ...PHASE_2_SAMPLE_QUESTIONS,
   ...PHASE_3_SAMPLE_QUESTIONS,
+  ...PHASE_6_SAMPLE_QUESTIONS,
 ];
 
 /**
