@@ -12,6 +12,7 @@ import {
   PHASE_3_SINGLE_TYPES,
 } from '../data/phase3Questions';
 import { db } from '../db/database';
+import { recordPracticeAttemptWithReview } from '../db/reviewStore';
 import {
   createQuestionReport,
   getOpenReportedQuestionIds,
@@ -189,14 +190,12 @@ export function PracticePage() {
     ]);
 
     try {
-      await db.attempts.add({
-        questionId: currentItem.question.id,
-        type: currentItem.question.type,
-        selected: originalSelected,
+      await recordPracticeAttemptWithReview({
+        question: currentItem.question,
+        originalSelected,
         isCorrect,
         timeMs: elapsedMs,
         mode: currentItem.passage ? 'passage' : 'practice',
-        answeredAt: Date.now(),
       });
     } catch {
       // Keep UI responsive even if local attempt logging fails.
@@ -219,14 +218,12 @@ export function PracticePage() {
     ]);
 
     try {
-      await db.attempts.add({
-        questionId: currentItem.question.id,
-        type: currentItem.question.type,
-        selected: null,
+      await recordPracticeAttemptWithReview({
+        question: currentItem.question,
+        originalSelected: null,
         isCorrect: false,
         timeMs: elapsedMs,
         mode: currentItem.passage ? 'passage' : 'practice',
-        answeredAt: Date.now(),
       });
     } catch {
       // Keep UI responsive even if local attempt logging fails.

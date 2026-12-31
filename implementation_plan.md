@@ -60,15 +60,17 @@ All 9 `npm audit` findings were resolved via individual approved major upgrades 
 - Export / restore backup (single JSON file, Zod-validated — must work before deployment)
 - First deploy to Cloudflare Pages (completed by user)
 
-### Phase 3 — In Progress
+### Phase 3 — Complete & Approved (commit `50dfee9`, pushed)
 - `cloze`, `comprehension` (10 questions + 2 passages each), `para_jumble` (10 questions)
 - Passage mode UI keeping passage questions grouped together with collapsible passage card
 - Non-destructive seeding so existing users receive new passages/questions without losing progress, edits, or approvals
 - Passage support across import, review/edit, and backup/restore validation
 
-### Phase 4 — Planned
-- Mistake book (auto-populated on wrong answers, `1, 3, 7, 15` day schedule)
-- Vocabulary cards (from `synonym`, `antonym`, `idiom`, `one_word`, added after answered once)
+### Phase 4 — In Progress
+- Mistake book (auto-populated on wrong answers including passage questions; skipped questions never added; shows passage during review; reported questions stay hidden)
+- Vocabulary cards (from `synonym`, `antonym`, `idiom`, `one_word`, added only after answered once)
+- Shared `1, 3, 7, 15` day → `mastered` review schedule with early-correct guard and wrong reset
+- Backup & restore preserve full `reviewItems` schedule (verified with controllable clock tests)
 
 ### Phase 5 — Planned
 - Mock test screen (25 mixed `checked: true` non-reported questions, adjustable timer default 20 min, palette, mark for review, post-test review)

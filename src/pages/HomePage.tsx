@@ -11,7 +11,7 @@ const cards = [
     to: '/review',
     title: 'Mistake Book & Vocab',
     detail: 'Spaced review at 1, 3, 7, and 15 days until mastered.',
-    badge: 'Phase 4',
+    badge: 'Ready',
   },
   {
     to: '/mock',
@@ -62,7 +62,7 @@ export function HomePage() {
       </div>
 
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        Phase 3 active: 11 practice types (110 original sample questions, 4 passages), Passage Mode, and passage-aware import, review &amp; backup.
+        Phase 4 active: Mistake Book (including passages) and Vocabulary Cards with 1 / 3 / 7 / 15 day spaced review.
       </p>
     </section>
   );

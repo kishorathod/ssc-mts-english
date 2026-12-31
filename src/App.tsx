@@ -9,6 +9,7 @@ import { MorePage } from './pages/MorePage';
 import { PhasePlaceholderPage } from './pages/PhasePlaceholderPage';
 import { PracticePage } from './pages/PracticePage';
 import { QuestionReviewPage } from './pages/QuestionReviewPage';
+import { ReviewPage } from './pages/ReviewPage';
 
 export function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
@@ -27,16 +28,7 @@ export function App() {
         <Route element={<Layout theme={theme} onToggleTheme={toggleTheme} />}>
           <Route index element={<HomePage />} />
           <Route path="/practice" element={<PracticePage />} />
-          <Route
-            path="/review"
-            element={
-              <PhasePlaceholderPage
-                title="Review Queue"
-                phase={4}
-                description="Mistake book and vocabulary cards scheduled at 1, 3, 7, and 15 days until mastered."
-              />
-            }
-          />
+          <Route path="/review" element={<ReviewPage />} />
           <Route
             path="/mock"
             element={

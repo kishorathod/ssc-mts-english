@@ -32,9 +32,13 @@ test.describe('Phase 0 mobile shell (390x844)', () => {
     await navLinks.nth(1).click();
     await expect(page.getByRole('heading', { name: 'Topic Practice' })).toBeVisible();
 
-    // Navigate to Review placeholder (Phase 4)
+    // Navigate to Review (Phase 4)
     await navLinks.nth(2).click();
     await expect(page.getByRole('heading', { name: 'Review Queue' })).toBeVisible();
-    await expect(page.getByText('Scheduled for Phase 4')).toBeVisible();
+
+    // Navigate to Mock placeholder (Phase 5)
+    await navLinks.nth(3).click();
+    await expect(page.getByRole('heading', { name: 'Mock Test' })).toBeVisible();
+    await expect(page.getByText('Scheduled for Phase 5')).toBeVisible();
   });
 });
