@@ -6,19 +6,22 @@ import { seedSampleQuestions } from '../db/seed';
 export function MorePage() {
   const [stats, setStats] = useState({
     totalQuestions: 0,
+    totalPassages: 0,
     uncheckedCount: 0,
     openReports: 0,
   });
 
   const loadStats = useCallback(async () => {
     await seedSampleQuestions();
-    const [allQuestions, openReports] = await Promise.all([
+    const [allQuestions, totalPassages, openReports] = await Promise.all([
       db.questions.toArray(),
+      db.passages.count(),
       db.reports.where('status').equals('open').count(),
     ]);
     const uncheckedCount = allQuestions.filter((q) => !q.checked).length;
     setStats({
       totalQuestions: allQuestions.length,
+      totalPassages,
       uncheckedCount,
       openReports,
     });
@@ -39,12 +42,18 @@ export function MorePage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-3 text-center dark:border-slate-800 dark:bg-slate-900">
           <p className="text-xl font-bold text-slate-900 dark:text-slate-50">
             {stats.totalQuestions}
           </p>
           <p className="text-xs text-slate-600 dark:text-slate-400">Questions</p>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-3 text-center dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xl font-bold text-teal-700 dark:text-teal-400">
+            {stats.totalPassages}
+          </p>
+          <p className="text-xs text-slate-600 dark:text-slate-400">Passages</p>
         </div>
         <div className="rounded-xl border border-amber-200 bg-white p-3 text-center dark:border-amber-900 dark:bg-slate-900">
           <p className="text-xl font-bold text-amber-700 dark:text-amber-300">

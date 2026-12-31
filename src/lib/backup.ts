@@ -138,6 +138,18 @@ export function parseBackupJson(
     return { ok: false, error: `Backup validation failed: ${details}` };
   }
 
+  // Ensure every passage-linked question references an existing passage in the backup.
+  const passageIds = new Set(parsed.data.passages.map((p) => p.id));
+  const missingRef = parsed.data.questions.find(
+    (q) => q.passageId !== null && !passageIds.has(q.passageId),
+  );
+  if (missingRef) {
+    return {
+      ok: false,
+      error: `Backup validation failed: question "${missingRef.id}" references missing passage "${missingRef.passageId}".`,
+    };
+  }
+
   return { ok: true, data: parsed.data };
 }
 

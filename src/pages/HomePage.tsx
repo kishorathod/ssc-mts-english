@@ -62,7 +62,7 @@ export function HomePage() {
       </div>
 
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        Phase 2 active: 8 practice types (80 original sample questions), JSON/CSV import, review &amp; fix, and backup/restore.
+        Phase 3 active: 11 practice types (110 original sample questions, 4 passages), Passage Mode, and passage-aware import, review &amp; backup.
       </p>
     </section>
   );

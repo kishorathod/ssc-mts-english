@@ -92,7 +92,7 @@ describe('import validation & duplicate detection', () => {
       },
     ]);
 
-    const res = validateJsonImport(payload, EXISTING);
+    const res = validateJsonImport(payload, EXISTING, new Set(['passage-1', 'passage-2']));
     expect(res.errors).toHaveLength(0);
     expect(res.duplicates).toHaveLength(0);
     expect(res.validQuestions).toHaveLength(2);
@@ -173,5 +173,49 @@ describe('import validation & duplicate detection', () => {
     const badJson = validateJsonImport('{not valid json', EXISTING);
     expect(badJson.validQuestions).toHaveLength(0);
     expect(badJson.errors).toHaveLength(1);
+  });
+
+  it('validates passage bundles, reuses existing passageIds, and rejects missing passageId references', () => {
+    const bundle = JSON.stringify({
+      passages: [
+        { id: 'passage-1', title: 'Duplicate passage', text: 'Already exists.' },
+        { id: 'passage-new', title: 'New Story', text: 'Once upon a time (1) _____.' },
+      ],
+      questions: [
+        {
+          id: 'clz-new-1',
+          type: 'cloze',
+          prompt: 'Choose the best word for blank (1):',
+          options: ['there', 'their', 'they', 'them'],
+          answer: 0,
+          explanation: 'Introductory "there".',
+          rule: 'determiners',
+          passageId: 'passage-new',
+          difficulty: 1,
+          source: 'user-import',
+          checked: false,
+        },
+        {
+          id: 'clz-orphan',
+          type: 'cloze',
+          prompt: 'Orphan blank',
+          options: ['a', 'an', 'the', 'none'],
+          answer: 0,
+          explanation: 'References unknown passage.',
+          rule: 'articles',
+          passageId: 'does-not-exist',
+          difficulty: 1,
+          source: 'user-import',
+          checked: false,
+        },
+      ],
+    });
+
+    const res = validateJsonImport(bundle, EXISTING, new Set(['passage-1']));
+    expect(res.validPassages.map((p) => p.id)).toEqual(['passage-new']);
+    expect(res.duplicatePassageIds).toEqual(['passage-1']);
+    expect(res.validQuestions.map((q) => q.id)).toEqual(['clz-new-1']);
+    expect(res.errors).toHaveLength(1);
+    expect(res.errors[0].reason).toContain('does-not-exist');
   });
 });

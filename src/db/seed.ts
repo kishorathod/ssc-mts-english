@@ -1,26 +1,41 @@
 import { db, type SscMtsDatabase } from './database';
 import { PHASE_1_SAMPLE_QUESTIONS } from '../data/phase1Questions';
 import { PHASE_2_SAMPLE_QUESTIONS } from '../data/phase2Questions';
-import type { Question } from '../schemas/question';
+import {
+  PHASE_3_SAMPLE_PASSAGES,
+  PHASE_3_SAMPLE_QUESTIONS,
+} from '../data/phase3Questions';
+import type { Passage, Question } from '../schemas/question';
+
+export const ALL_SAMPLE_PASSAGES: Passage[] = [...PHASE_3_SAMPLE_PASSAGES];
 
 export const ALL_SAMPLE_QUESTIONS: Question[] = [
   ...PHASE_1_SAMPLE_QUESTIONS,
   ...PHASE_2_SAMPLE_QUESTIONS,
+  ...PHASE_3_SAMPLE_QUESTIONS,
 ];
 
 /**
- * Inserts sample questions atomically inside a Dexie rw transaction without
- * overwriting any existing records (so user edits and `checked: true` approvals
- * are preserved, and concurrent React StrictMode mounts never race).
+ * Inserts missing sample passages and questions atomically inside a single
+ * Dexie rw transaction without overwriting any existing records (preserving
+ * all progress, user edits, and `checked: true` approvals, and remaining safe
+ * under concurrent React StrictMode mounts).
  */
 export async function seedSampleQuestions(database: SscMtsDatabase = db): Promise<number> {
-  return database.transaction('rw', database.questions, async () => {
-    const existingKeys = new Set(await database.questions.toCollection().primaryKeys());
-    const missing = ALL_SAMPLE_QUESTIONS.filter((q) => !existingKeys.has(q.id));
-    if (missing.length > 0) {
-      await database.questions.bulkAdd(missing);
+  return database.transaction('rw', [database.passages, database.questions], async () => {
+    const existingPassageKeys = new Set(await database.passages.toCollection().primaryKeys());
+    const missingPassages = ALL_SAMPLE_PASSAGES.filter((p) => !existingPassageKeys.has(p.id));
+    if (missingPassages.length > 0) {
+      await database.passages.bulkAdd(missingPassages);
     }
-    return missing.length;
+
+    const existingQuestionKeys = new Set(await database.questions.toCollection().primaryKeys());
+    const missingQuestions = ALL_SAMPLE_QUESTIONS.filter((q) => !existingQuestionKeys.has(q.id));
+    if (missingQuestions.length > 0) {
+      await database.questions.bulkAdd(missingQuestions);
+    }
+
+    return missingPassages.length + missingQuestions.length;
   });
 }
 

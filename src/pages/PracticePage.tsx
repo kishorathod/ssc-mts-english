@@ -7,6 +7,10 @@ import {
   PHASE_2_QUESTION_TYPES,
   type Phase2QuestionType,
 } from '../data/phase2Questions';
+import {
+  PHASE_3_PASSAGE_TYPES,
+  PHASE_3_SINGLE_TYPES,
+} from '../data/phase3Questions';
 import { db } from '../db/database';
 import {
   createQuestionReport,
@@ -16,6 +20,7 @@ import {
 import {
   PRACTICE_COUNT_OPTIONS,
   buildPracticeSession,
+  isPassageType,
   type PracticeCount,
   type PracticeSession,
 } from '../lib/practice';
@@ -23,6 +28,7 @@ import { scoreSingleAnswer, summarizeScore } from '../lib/scoring';
 import {
   QUESTION_TYPE_LABELS,
   type AnswerIndex,
+  type Passage,
   type Question,
 } from '../schemas/question';
 
@@ -36,9 +42,15 @@ interface SessionAnswerRecord {
 const AVAILABLE_PRACTICE_TYPES = [
   ...PHASE_1_QUESTION_TYPES,
   ...PHASE_2_QUESTION_TYPES,
+  ...PHASE_3_SINGLE_TYPES,
+  ...PHASE_3_PASSAGE_TYPES,
 ] as const;
 
-type PracticeType = Phase1QuestionType | Phase2QuestionType;
+type PracticeType =
+  | Phase1QuestionType
+  | Phase2QuestionType
+  | (typeof PHASE_3_SINGLE_TYPES)[number]
+  | (typeof PHASE_3_PASSAGE_TYPES)[number];
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 
@@ -46,10 +58,13 @@ export function PracticePage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [allQuestions, setAllQuestions] = useState<Question[]>([]);
+  const [allPassages, setAllPassages] = useState<Passage[]>([]);
   const [openReportedIds, setOpenReportedIds] = useState<Set<string>>(new Set());
 
   const [selectedType, setSelectedType] = useState<PracticeType>('spot_error');
   const [selectedCount, setSelectedCount] = useState<PracticeCount>(10);
+  const [selectedPassageId, setSelectedPassageId] = useState<string>('all');
+  const [passageExpanded, setPassageExpanded] = useState(true);
 
   const [session, setSession] = useState<PracticeSession | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -69,11 +84,13 @@ export function PracticePage() {
     try {
       setLoadError(null);
       await seedSampleQuestions();
-      const [questions, reported] = await Promise.all([
+      const [questions, passages, reported] = await Promise.all([
         db.questions.toArray(),
+        db.passages.toArray(),
         getOpenReportedQuestionIds(),
       ]);
       setAllQuestions(questions);
+      setAllPassages(passages);
       setOpenReportedIds(reported);
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Failed to load questions.');
@@ -89,14 +106,41 @@ export function PracticePage() {
   const countByType = (type: PracticeType): number =>
     allQuestions.filter((q) => q.type === type && !openReportedIds.has(q.id)).length;
 
-  const selectedTypeAvailable = countByType(selectedType);
+  const passagesForSelectedType = isPassageType(selectedType)
+    ? allPassages.filter((p) =>
+        allQuestions.some(
+          (q) =>
+            q.type === selectedType &&
+            q.passageId === p.id &&
+            !openReportedIds.has(q.id),
+        ),
+      )
+    : [];
 
-  const startSession = (type: PracticeType = selectedType, count: PracticeCount = selectedCount) => {
+  const selectedTypeAvailable =
+    isPassageType(selectedType) && selectedPassageId !== 'all'
+      ? allQuestions.filter(
+          (q) =>
+            q.type === selectedType &&
+            q.passageId === selectedPassageId &&
+            !openReportedIds.has(q.id),
+        ).length
+      : countByType(selectedType);
+
+  const startSession = (
+    type: PracticeType = selectedType,
+    count: PracticeCount = selectedCount,
+    passageIdFilter: string | null =
+      isPassageType(type) && selectedPassageId !== 'all' ? selectedPassageId : null,
+  ) => {
+    const effectiveCount = passageIdFilter !== null ? Math.max(count, 50) : count;
     const built = buildPracticeSession({
       questions: allQuestions,
+      passages: allPassages,
       openReportedIds,
       type,
-      requestedCount: count,
+      requestedCount: effectiveCount,
+      passageIdFilter,
     });
     if (built.items.length === 0) return;
 
@@ -109,7 +153,9 @@ export function PracticePage() {
     setReportOpen(false);
     setReportNote('');
     setReportedInSession(new Set());
+    setPassageExpanded(true);
     questionStartRef.current = Date.now();
+    window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const resetToSetup = () => {
@@ -149,7 +195,7 @@ export function PracticePage() {
         selected: originalSelected,
         isCorrect,
         timeMs: elapsedMs,
-        mode: 'practice',
+        mode: currentItem.passage ? 'passage' : 'practice',
         answeredAt: Date.now(),
       });
     } catch {
@@ -179,7 +225,7 @@ export function PracticePage() {
         selected: null,
         isCorrect: false,
         timeMs: elapsedMs,
-        mode: 'practice',
+        mode: currentItem.passage ? 'passage' : 'practice',
         answeredAt: Date.now(),
       });
     } catch {
@@ -312,7 +358,13 @@ export function PracticePage() {
           <button
             type="button"
             disabled={countByType(session.type as PracticeType) === 0}
-            onClick={() => startSession(session.type as PracticeType, selectedCount)}
+            onClick={() =>
+              startSession(
+                session.type as PracticeType,
+                selectedCount,
+                session.passageIdFilter,
+              )
+            }
             className="inline-flex min-h-[48px] w-full items-center justify-center rounded-xl bg-teal-600 px-4 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Practice Again
@@ -433,8 +485,35 @@ export function PracticePage() {
           </div>
         )}
 
+        {currentItem.passage && (
+          <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-4 dark:border-teal-900 dark:bg-teal-950/40">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-teal-700 dark:text-teal-300">
+                  Passage Mode
+                </p>
+                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50">
+                  {currentItem.passage.title}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPassageExpanded((prev) => !prev)}
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-lg border border-teal-300 bg-white/90 px-3 text-xs font-semibold text-teal-800 dark:border-teal-800 dark:bg-slate-900 dark:text-teal-200"
+              >
+                {passageExpanded ? 'Hide' : 'Show'}
+              </button>
+            </div>
+            {passageExpanded && (
+              <p className="mt-2.5 max-h-56 overflow-y-auto whitespace-pre-line text-sm leading-relaxed text-slate-800 dark:text-slate-200">
+                {currentItem.passage.text}
+              </p>
+            )}
+          </div>
+        )}
+
         <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-base font-medium leading-relaxed text-slate-900 dark:text-slate-50">
+          <p className="whitespace-pre-line text-base font-medium leading-relaxed text-slate-900 dark:text-slate-50">
             {question.prompt}
           </p>
 
@@ -554,7 +633,10 @@ export function PracticePage() {
   }
 
   // --- Setup View ---
-  const showShortagePreview = selectedTypeAvailable < selectedCount;
+  const isSelectedPassageMode = isPassageType(selectedType);
+  const showShortagePreview =
+    (!isSelectedPassageMode || selectedPassageId === 'all') &&
+    selectedTypeAvailable < selectedCount;
 
   return (
     <section className="space-y-5">
@@ -582,7 +664,10 @@ export function PracticePage() {
                 key={type}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setSelectedType(type)}
+                onClick={() => {
+                  setSelectedType(type);
+                  setSelectedPassageId('all');
+                }}
                 className={`flex min-h-[52px] w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition ${
                   active
                     ? 'border-teal-600 bg-teal-50 text-teal-950 dark:border-teal-500 dark:bg-teal-950/60 dark:text-teal-50'
@@ -605,31 +690,85 @@ export function PracticePage() {
         </div>
       </div>
 
-      <div className="space-y-2.5">
-        <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-          Number of Questions
-        </h2>
-        <div className="grid grid-cols-3 gap-2.5">
-          {PRACTICE_COUNT_OPTIONS.map((count) => {
-            const active = selectedCount === count;
-            return (
-              <button
-                key={count}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setSelectedCount(count)}
-                className={`inline-flex min-h-[48px] items-center justify-center rounded-xl border text-sm font-semibold transition ${
-                  active
-                    ? 'border-teal-600 bg-teal-600 text-white dark:border-teal-500 dark:bg-teal-600'
-                    : 'border-slate-200 bg-white text-slate-800 hover:border-teal-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
-                }`}
-              >
-                {count}
-              </button>
-            );
-          })}
+      {isSelectedPassageMode && passagesForSelectedType.length > 0 && (
+        <div className="space-y-2.5">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            Passage Selection (grouped together)
+          </h2>
+          <div className="grid gap-2">
+            <button
+              type="button"
+              aria-pressed={selectedPassageId === 'all'}
+              onClick={() => setSelectedPassageId('all')}
+              className={`flex min-h-[48px] w-full items-center justify-between rounded-xl border px-4 py-2 text-left text-sm font-medium transition ${
+                selectedPassageId === 'all'
+                  ? 'border-teal-600 bg-teal-50 text-teal-950 dark:border-teal-500 dark:bg-teal-950/60 dark:text-teal-50'
+                  : 'border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
+              }`}
+            >
+              <span>All passages</span>
+              <span className="text-xs text-slate-600 dark:text-slate-400">
+                {countByType(selectedType)} Qs
+              </span>
+            </button>
+            {passagesForSelectedType.map((p) => {
+              const pCount = allQuestions.filter(
+                (q) =>
+                  q.type === selectedType &&
+                  q.passageId === p.id &&
+                  !openReportedIds.has(q.id),
+              ).length;
+              const active = selectedPassageId === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedPassageId(p.id)}
+                  className={`flex min-h-[48px] w-full items-center justify-between rounded-xl border px-4 py-2 text-left text-sm font-medium transition ${
+                    active
+                      ? 'border-teal-600 bg-teal-50 text-teal-950 dark:border-teal-500 dark:bg-teal-950/60 dark:text-teal-50'
+                      : 'border-slate-200 bg-white text-slate-800 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
+                  }`}
+                >
+                  <span>{p.title}</span>
+                  <span className="text-xs text-slate-600 dark:text-slate-400">
+                    {pCount} Qs
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
+
+      {(!isSelectedPassageMode || selectedPassageId === 'all') && (
+        <div className="space-y-2.5">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
+            Number of Questions
+          </h2>
+          <div className="grid grid-cols-3 gap-2.5">
+            {PRACTICE_COUNT_OPTIONS.map((count) => {
+              const active = selectedCount === count;
+              return (
+                <button
+                  key={count}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setSelectedCount(count)}
+                  className={`inline-flex min-h-[48px] items-center justify-center rounded-xl border text-sm font-semibold transition ${
+                    active
+                      ? 'border-teal-600 bg-teal-600 text-white dark:border-teal-500 dark:bg-teal-600'
+                      : 'border-slate-200 bg-white text-slate-800 hover:border-teal-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100'
+                  }`}
+                >
+                  {count}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {showShortagePreview && (
         <div
@@ -650,7 +789,9 @@ export function PracticePage() {
       >
         {selectedTypeAvailable === 0
           ? 'No Questions Available'
-          : `Start Practice (${Math.min(selectedTypeAvailable, selectedCount)})`}
+          : isSelectedPassageMode && selectedPassageId !== 'all'
+            ? `Start Passage (${selectedTypeAvailable})`
+            : `Start Practice (${Math.min(selectedTypeAvailable, selectedCount)})`}
       </button>
     </section>
   );

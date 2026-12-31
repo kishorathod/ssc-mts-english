@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('Phase 2 Import, Review, Backup & new question types (390x844)', () => {
-  test('shows 80 seeded questions, imports with duplicate detection, approves & resolves, and validates backup restore', async ({
+  test('shows 110 seeded questions, imports with duplicate detection, approves & resolves, and validates backup restore', async ({
     page,
   }) => {
     await page.goto('/#/more');
     await expect(page.getByRole('heading', { name: 'Manage & Learn' })).toBeVisible();
-    await expect(page.getByText('80', { exact: true }).first()).toBeVisible();
+    await expect(page.getByText('110', { exact: true }).first()).toBeVisible();
 
     // Check no horizontal overflow on /more
     expect(
@@ -88,13 +88,13 @@ test.describe('Phase 2 Import, Review, Backup & new question types (390x844)', (
     await expect(page.getByText(/cloze questions must link to a passageId/i)).toBeVisible();
     await page.getByRole('button', { name: /Import 1 Valid Question/i }).click();
     await expect(page.getByText(/Imported 1 question\. Skipped 2 duplicates\./i)).toBeVisible();
-    await expect(page.getByText('Current bank: 81 questions')).toBeVisible();
+    await expect(page.getByText('Current bank: 111 questions')).toBeVisible();
 
     // 3. Review & Fix: approve an unchecked question
     await page.goto('/#/more/review');
-    await page.getByRole('button', { name: /Unchecked \(81\)/i }).click();
+    await page.getByRole('button', { name: /Unchecked \(111\)/i }).click();
     await page.getByRole('button', { name: 'Approve', exact: true }).first().click();
-    await expect(page.getByRole('button', { name: /Unchecked \(80\)/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Unchecked \(110\)/i })).toBeVisible();
     await expect(page.getByRole('button', { name: /Checked \(1\)/i })).toBeVisible();
 
     // Toggle dark mode and verify no overflow
@@ -110,7 +110,7 @@ test.describe('Phase 2 Import, Review, Backup & new question types (390x844)', (
     await page.getByRole('button', { name: /Export Backup JSON/i }).click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toMatch(/^ssc-mts-backup-\d{4}-\d{2}-\d{2}\.json$/);
-    await expect(page.getByText(/Exported backup with 81 questions/i)).toBeVisible();
+    await expect(page.getByText(/Exported backup with 111 questions/i)).toBeVisible();
 
     await page.getByLabel('Choose backup JSON file').setInputFiles({
       name: 'bad.json',
@@ -118,7 +118,7 @@ test.describe('Phase 2 Import, Review, Backup & new question types (390x844)', (
       buffer: Buffer.from('{"version": 999}'),
     });
     await expect(page.getByRole('alert')).toContainText('Backup validation failed');
-    // Confirm DB unchanged (still 81 questions)
-    await expect(page.getByText('81', { exact: true }).first()).toBeVisible();
+    // Confirm DB unchanged (still 111 questions)
+    await expect(page.getByText('111', { exact: true }).first()).toBeVisible();
   });
 });

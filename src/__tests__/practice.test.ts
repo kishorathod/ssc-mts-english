@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { PHASE_1_SAMPLE_QUESTIONS } from '../data/phase1Questions';
+import {
+  PHASE_3_SAMPLE_PASSAGES,
+  PHASE_3_SAMPLE_QUESTIONS,
+} from '../data/phase3Questions';
 import { buildPracticeSession } from '../lib/practice';
 import { scoreSingleAnswer } from '../lib/scoring';
 
@@ -95,5 +99,42 @@ describe('buildPracticeSession', () => {
       const wrongIdx = (item.shuffled.answer + 1) % 4;
       expect(scoreSingleAnswer(wrongIdx, item.shuffled.answer)).toBe(-1);
     }
+  });
+
+  it('keeps passage questions grouped together in order and supports single-passage filter', () => {
+    const session = buildPracticeSession({
+      questions: PHASE_3_SAMPLE_QUESTIONS,
+      passages: PHASE_3_SAMPLE_PASSAGES,
+      openReportedIds: new Set(),
+      type: 'cloze',
+      requestedCount: 10,
+      rng: makeDeterministicRng([0.3, 0.8, 0.1]),
+    });
+
+    expect(session.items).toHaveLength(10);
+    // First 5 items must belong to one passage, next 5 to the other
+    const firstPassageId = session.items[0].question.passageId;
+    const secondPassageId = session.items[5].question.passageId;
+    expect(firstPassageId).not.toBe(secondPassageId);
+    expect(session.items.slice(0, 5).every((i) => i.question.passageId === firstPassageId)).toBe(
+      true,
+    );
+    expect(session.items.slice(5, 10).every((i) => i.question.passageId === secondPassageId)).toBe(
+      true,
+    );
+    expect(session.items[0].passage?.id).toBe(firstPassageId);
+
+    const single = buildPracticeSession({
+      questions: PHASE_3_SAMPLE_QUESTIONS,
+      passages: PHASE_3_SAMPLE_PASSAGES,
+      openReportedIds: new Set(),
+      type: 'comprehension',
+      requestedCount: 10,
+      passageIdFilter: 'comp-p1',
+      rng: makeDeterministicRng([0.5]),
+    });
+    expect(single.items).toHaveLength(5);
+    expect(single.shortageNotice).toBeNull();
+    expect(single.items.every((i) => i.question.passageId === 'comp-p1')).toBe(true);
   });
 });

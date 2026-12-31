@@ -11,21 +11,30 @@ import type { Question } from '../schemas/question';
 
 type ImportFormat = 'json' | 'csv';
 
-const SAMPLE_JSON = `[
-  {
-    "id": "custom-01",
-    "type": "synonym",
-    "prompt": "Select the synonym of \\"Calm\\".",
-    "options": ["Peaceful", "Loud", "Wild", "Angry"],
-    "answer": 0,
-    "explanation": "\\"Calm\\" means peaceful and free from disturbance.",
-    "rule": "vocab-synonym",
-    "passageId": null,
-    "difficulty": 1,
-    "source": "user-import",
-    "checked": false
-  }
-]`;
+const SAMPLE_JSON = `{
+  "passages": [
+    {
+      "id": "my-cloze-1",
+      "title": "A Walk in the Park",
+      "text": "Every morning, Priya walks (1) _____ the quiet park."
+    }
+  ],
+  "questions": [
+    {
+      "id": "custom-clz-01",
+      "type": "cloze",
+      "prompt": "Choose the best word for blank (1):",
+      "options": ["through", "above", "under", "between"],
+      "answer": 0,
+      "explanation": "You walk \\"through\\" a park.",
+      "rule": "prepositions",
+      "passageId": "my-cloze-1",
+      "difficulty": 1,
+      "source": "user-import",
+      "checked": false
+    }
+  ]
+}`;
 
 const SAMPLE_CSV = `id,type,prompt,option0,option1,option2,option3,answer,explanation,rule,passageId,difficulty,source,checked
 custom-02,antonym,"Select the antonym of ""Bold"".",Timid,Brave,Strong,Firm,0,"""Bold"" means fearless; its opposite is ""Timid"".",vocab-antonym,,1,user-import,false`;
@@ -34,14 +43,19 @@ export function ImportPage() {
   const [format, setFormat] = useState<ImportFormat>('json');
   const [rawText, setRawText] = useState('');
   const [existingQuestions, setExistingQuestions] = useState<Question[]>([]);
+  const [existingPassageCount, setExistingPassageCount] = useState(0);
   const [preview, setPreview] = useState<ImportValidationResult | null>(null);
   const [importMessage, setImportMessage] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
 
   const refreshExisting = async () => {
     await seedSampleQuestions();
-    const questions = await db.questions.toArray();
+    const [questions, passageCount] = await Promise.all([
+      db.questions.toArray(),
+      db.passages.count(),
+    ]);
     setExistingQuestions(questions);
+    setExistingPassageCount(passageCount);
   };
 
   useEffect(() => {
@@ -65,13 +79,19 @@ export function ImportPage() {
 
   const handleValidate = async () => {
     setImportMessage(null);
-    const current = await db.questions.toArray();
+    const [current, passageKeys] = await Promise.all([
+      db.questions.toArray(),
+      db.passages.toCollection().primaryKeys(),
+    ]);
     setExistingQuestions(current);
+    setExistingPassageCount(passageKeys.length);
+    const knownPassageIds = new Set(passageKeys.map(String));
 
     if (!rawText.trim()) {
       setPreview({
         validQuestions: [],
         validPassages: [],
+        duplicatePassageIds: [],
         duplicates: [],
         errors: [{ row: 0, reason: 'Please paste data or upload a file first.' }],
       });
@@ -80,8 +100,8 @@ export function ImportPage() {
 
     const result =
       format === 'json'
-        ? validateJsonImport(rawText, current)
-        : validateCsvImport(rawText, current);
+        ? validateJsonImport(rawText, current, knownPassageIds)
+        : validateCsvImport(rawText, current, knownPassageIds);
     setPreview(result);
   };
 
@@ -129,7 +149,7 @@ export function ImportPage() {
             Import Questions
           </h1>
           <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-            Current bank: {existingQuestions.length} questions
+            Current bank: {existingQuestions.length} questions · {existingPassageCount} passages
           </p>
         </div>
         <Link
@@ -256,6 +276,16 @@ export function ImportPage() {
             </div>
           </div>
 
+          {(preview.validPassages.length > 0 || preview.duplicatePassageIds.length > 0) && (
+            <p className="rounded-lg bg-teal-50 px-3 py-2 text-xs text-teal-900 dark:bg-teal-950/50 dark:text-teal-200">
+              Passages: {preview.validPassages.length} new
+              {preview.duplicatePassageIds.length > 0
+                ? `, ${preview.duplicatePassageIds.length} already exist (reused)`
+                : ''}
+              .
+            </p>
+          )}
+
           {preview.duplicates.length > 0 && (
             <div className="space-y-1">
               <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">
@@ -299,7 +329,9 @@ export function ImportPage() {
           >
             {importing
               ? 'Importing...'
-              : `Import ${preview.validQuestions.length} Valid Question${preview.validQuestions.length === 1 ? '' : 's'}`}
+              : preview.validQuestions.length === 0 && preview.validPassages.length > 0
+                ? `Import ${preview.validPassages.length} New Passage${preview.validPassages.length === 1 ? '' : 's'}`
+                : `Import ${preview.validQuestions.length} Valid Question${preview.validQuestions.length === 1 ? '' : 's'}`}
           </button>
         </div>
       )}

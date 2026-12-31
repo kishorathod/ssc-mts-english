@@ -21,6 +21,7 @@ export interface DuplicateItem {
 export interface ImportValidationResult {
   validQuestions: Question[];
   validPassages: Passage[];
+  duplicatePassageIds: string[];
   duplicates: DuplicateItem[];
   errors: ImportRowError[];
 }
@@ -56,17 +57,25 @@ function partitionQuestions(
   rawQuestions: unknown[],
   existingQuestions: readonly Question[],
   rawPassages: unknown[] = [],
+  existingPassageIds: ReadonlySet<string> = new Set(),
 ): ImportValidationResult {
   const validPassages: Passage[] = [];
+  const duplicatePassageIds: string[] = [];
   const errors: ImportRowError[] = [];
+  const knownPassageIds = new Set(existingPassageIds);
 
   for (let i = 0; i < rawPassages.length; i += 1) {
     const parsed = PassageSchema.safeParse(rawPassages[i]);
-    if (parsed.success) {
-      validPassages.push(parsed.data);
-    } else {
+    if (!parsed.success) {
       errors.push({ row: i + 1, reason: `Passage invalid: ${formatZodIssues(parsed.error)}` });
+      continue;
     }
+    if (knownPassageIds.has(parsed.data.id)) {
+      duplicatePassageIds.push(parsed.data.id);
+      continue;
+    }
+    knownPassageIds.add(parsed.data.id);
+    validPassages.push(parsed.data);
   }
 
   const seenIds = new Set(existingQuestions.map((q) => q.id.trim()));
@@ -84,6 +93,14 @@ function partitionQuestions(
     }
 
     const q = parsed.data;
+    if (q.passageId !== null && !knownPassageIds.has(q.passageId)) {
+      errors.push({
+        row: rowNumber,
+        reason: `passageId "${q.passageId}" not found in existing passages or this import.`,
+      });
+      continue;
+    }
+
     const contentKey = buildQuestionContentKey(q);
 
     if (seenIds.has(q.id)) {
@@ -100,12 +117,13 @@ function partitionQuestions(
     validQuestions.push(q);
   }
 
-  return { validQuestions, validPassages, duplicates, errors };
+  return { validQuestions, validPassages, duplicatePassageIds, duplicates, errors };
 }
 
 export function validateJsonImport(
   jsonText: string,
   existingQuestions: readonly Question[],
+  existingPassageIds: ReadonlySet<string> = new Set(),
 ): ImportValidationResult {
   let parsedJson: unknown;
   try {
@@ -114,6 +132,7 @@ export function validateJsonImport(
     return {
       validQuestions: [],
       validPassages: [],
+      duplicatePassageIds: [],
       duplicates: [],
       errors: [
         {
@@ -125,7 +144,7 @@ export function validateJsonImport(
   }
 
   if (Array.isArray(parsedJson)) {
-    return partitionQuestions(parsedJson, existingQuestions);
+    return partitionQuestions(parsedJson, existingQuestions, [], existingPassageIds);
   }
 
   if (
@@ -136,12 +155,13 @@ export function validateJsonImport(
   ) {
     const bundle = parsedJson as { questions: unknown[]; passages?: unknown };
     const passages = Array.isArray(bundle.passages) ? bundle.passages : [];
-    return partitionQuestions(bundle.questions, existingQuestions, passages);
+    return partitionQuestions(bundle.questions, existingQuestions, passages, existingPassageIds);
   }
 
   return {
     validQuestions: [],
     validPassages: [],
+    duplicatePassageIds: [],
     duplicates: [],
     errors: [
       {
@@ -170,6 +190,7 @@ function parseCsvInteger(raw: string | undefined): number | string {
 export function validateCsvImport(
   csvText: string,
   existingQuestions: readonly Question[],
+  existingPassageIds: ReadonlySet<string> = new Set(),
 ): ImportValidationResult {
   const result = Papa.parse<Record<string, string>>(csvText, {
     header: true,
@@ -181,6 +202,7 @@ export function validateCsvImport(
     return {
       validQuestions: [],
       validPassages: [],
+      duplicatePassageIds: [],
       duplicates: [],
       errors: result.errors.map((e) => ({
         row: (e.row ?? 0) + 1,
@@ -213,7 +235,12 @@ export function validateCsvImport(
     };
   });
 
-  const partitioned = partitionQuestions(rawQuestions, existingQuestions);
+  const partitioned = partitionQuestions(
+    rawQuestions,
+    existingQuestions,
+    [],
+    existingPassageIds,
+  );
 
   if (result.errors.length > 0) {
     for (const err of result.errors) {

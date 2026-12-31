@@ -84,4 +84,38 @@ describe('backup payload validation', () => {
       ).ok,
     ).toBe(false);
   });
+
+  it('rejects a backup where a passage question references a missing passage', () => {
+    const res = parseBackupJson(
+      JSON.stringify({
+        version: BACKUP_VERSION,
+        exportedAt: '2026-12-31T10:00:00.000Z',
+        questions: [
+          {
+            id: 'orphan-q',
+            type: 'cloze',
+            prompt: 'Blank (1)',
+            options: ['a', 'an', 'the', 'none'],
+            answer: 0,
+            explanation: 'Explanation',
+            rule: 'articles',
+            passageId: 'missing-p',
+            difficulty: 1,
+            source: 'original-sample',
+            checked: false,
+          },
+        ],
+        passages: [],
+        attempts: [],
+        reviewItems: [],
+        mockTests: [],
+        reports: [],
+        settings: [],
+      }),
+    );
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.error).toContain('missing-p');
+    }
+  });
 });

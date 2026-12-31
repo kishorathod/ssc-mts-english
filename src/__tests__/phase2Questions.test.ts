@@ -27,8 +27,8 @@ describe('Phase 2 sample question bank', () => {
     }
   });
 
-  it('has 80 unique questions across Phase 1 and Phase 2 combined', () => {
-    expect(ALL_SAMPLE_QUESTIONS).toHaveLength(80);
+  it('has unique IDs and content across the full sample bank', () => {
+    expect(ALL_SAMPLE_QUESTIONS.length).toBeGreaterThanOrEqual(80);
 
     const ids = new Set<string>();
     const contentKeys = new Set<string>();

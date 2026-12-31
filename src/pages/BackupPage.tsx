@@ -63,7 +63,7 @@ export function BackupPage() {
       anchor.remove();
       URL.revokeObjectURL(url);
       setStatusMessage(
-        `Exported backup with ${payload.questions.length} questions, ${payload.attempts.length} attempts, and ${payload.reports.length} reports.`,
+        `Exported backup with ${payload.questions.length} questions, ${payload.passages.length} passages, ${payload.attempts.length} attempts, and ${payload.reports.length} reports.`,
       );
     } finally {
       setBusy(false);
@@ -98,7 +98,7 @@ export function BackupPage() {
       setPendingRestore(null);
       await loadCounts();
       setStatusMessage(
-        `Backup restored: ${restoredCounts.questions} questions, ${restoredCounts.attempts} attempts, and ${restoredCounts.reports} reports.`,
+        `Backup restored: ${restoredCounts.questions} questions, ${restoredCounts.passages} passages, ${restoredCounts.attempts} attempts, and ${restoredCounts.reports} reports.`,
       );
     } catch (err) {
       setRestoreError(
@@ -134,12 +134,18 @@ export function BackupPage() {
         <h2 className="text-sm font-bold text-slate-900 dark:text-slate-50">
           Export Backup
         </h2>
-        <div className="grid grid-cols-3 gap-2 text-center">
+        <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
           <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
             <p className="text-base font-bold text-slate-900 dark:text-slate-50">
               {counts.questions}
             </p>
             <p className="text-[11px] text-slate-600 dark:text-slate-400">Questions</p>
+          </div>
+          <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
+            <p className="text-base font-bold text-slate-900 dark:text-slate-50">
+              {counts.passages}
+            </p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">Passages</p>
           </div>
           <div className="rounded-lg bg-slate-50 p-2 dark:bg-slate-800/60">
             <p className="text-base font-bold text-slate-900 dark:text-slate-50">

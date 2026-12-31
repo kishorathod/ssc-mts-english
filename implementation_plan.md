@@ -53,16 +53,18 @@ All 9 `npm audit` findings were resolved via individual approved major upgrades 
 - Topic Practice quiz screen (`/practice`): type selector, count selector (`10 / 20 / 30`) with clear shortage notice, `unchecked` badge, shuffled options respecting pinned rules, instant explanation + `rule` tag, score delta (`+3 / -1 / 0`), skip/next, report-question dialog (hides question from future practice), session summary
 - Unit tests for Phase 1 questions & practice session helpers + Playwright E2E test at `390×844` (light & dark mode)
 
-### Phase 2 — In Progress
+### Phase 2 — Complete & Approved (commit `69eefb0`, deployed)
 - `one_word`, `idiom`, `spelling` (10 original sample questions each, all `checked: false`)
 - JSON/CSV import (`papaparse`) with Zod validation & duplicate detection (by `id` OR normalized `prompt + options + passageId`; never `prompt` alone)
 - Review screen (approve `checked: true`, edit unchecked, resolve reported)
 - Export / restore backup (single JSON file, Zod-validated — must work before deployment)
-- First deploy to Cloudflare Pages (user handles login/account steps directly)
+- First deploy to Cloudflare Pages (completed by user)
 
-### Phase 3 — Planned
-- `cloze`, `comprehension` (10 questions + at least 2 passages each), `para_jumble` (10 questions)
-- Passage mode UI keeping passage questions grouped
+### Phase 3 — In Progress
+- `cloze`, `comprehension` (10 questions + 2 passages each), `para_jumble` (10 questions)
+- Passage mode UI keeping passage questions grouped together with collapsible passage card
+- Non-destructive seeding so existing users receive new passages/questions without losing progress, edits, or approvals
+- Passage support across import, review/edit, and backup/restore validation
 
 ### Phase 4 — Planned
 - Mistake book (auto-populated on wrong answers, `1, 3, 7, 15` day schedule)

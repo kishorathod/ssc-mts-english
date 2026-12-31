@@ -4,9 +4,11 @@ import { db, type ReportRecord } from '../db/database';
 import { seedSampleQuestions } from '../db/seed';
 import {
   QUESTION_TYPE_LABELS,
+  PassageSchema,
   QuestionSchema,
   type AnswerIndex,
   type Difficulty,
+  type Passage,
   type Question,
   type QuestionType,
 } from '../schemas/question';
@@ -24,27 +26,37 @@ interface EditDraft {
   checked: boolean;
 }
 
+interface PassageEditDraft {
+  id: string;
+  title: string;
+  text: string;
+}
+
 const OPTION_LETTERS = ['A', 'B', 'C', 'D'] as const;
 
 export function QuestionReviewPage() {
   const [tab, setTab] = useState<ReviewTab>('reported');
   const [typeFilter, setTypeFilter] = useState<'all' | QuestionType>('all');
   const [questions, setQuestions] = useState<Question[]>([]);
+  const [passages, setPassages] = useState<Passage[]>([]);
   const [openReports, setOpenReports] = useState<ReportRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
 
   const [editing, setEditing] = useState<EditDraft | null>(null);
+  const [editingPassage, setEditingPassage] = useState<PassageEditDraft | null>(null);
   const [editError, setEditError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
   const loadData = useCallback(async () => {
     await seedSampleQuestions();
-    const [allQuestions, reports] = await Promise.all([
+    const [allQuestions, allPassages, reports] = await Promise.all([
       db.questions.toArray(),
+      db.passages.toArray(),
       db.reports.where('status').equals('open').toArray(),
     ]);
     setQuestions(allQuestions);
+    setPassages(allPassages);
     setOpenReports(reports);
     setLoading(false);
   }, []);
@@ -54,6 +66,7 @@ export function QuestionReviewPage() {
   }, [loadData]);
 
   const questionById = new Map(questions.map((q) => [q.id, q]));
+  const passageById = new Map(passages.map((p) => [p.id, p]));
   const reportsByQuestionId = new Map<string, ReportRecord[]>();
   for (const r of openReports) {
     const list = reportsByQuestionId.get(r.questionId) ?? [];
@@ -110,6 +123,27 @@ export function QuestionReviewPage() {
     });
     setMessage(`Resolved report for "${questionId}". It is now visible in practice again.`);
     await loadData();
+  };
+
+  const handleSavePassage = async () => {
+    if (!editingPassage || saving) return;
+    const parsed = PassageSchema.safeParse(editingPassage);
+    if (!parsed.success) {
+      setEditError(
+        parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; '),
+      );
+      return;
+    }
+    setSaving(true);
+    setEditError(null);
+    try {
+      await db.passages.put(parsed.data);
+      setMessage(`Updated passage "${parsed.data.title}".`);
+      setEditingPassage(null);
+      await loadData();
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleSaveEdit = async (resolveReports: boolean, markChecked: boolean) => {
@@ -257,6 +291,9 @@ export function QuestionReviewPage() {
           {filteredList.map((q) => {
             const qReports = reportsByQuestionId.get(q.id) ?? [];
             const isEditing = editing?.questionId === q.id;
+            const linkedPassage = q.passageId ? passageById.get(q.passageId) : undefined;
+            const isEditingThisPassage =
+              linkedPassage !== undefined && editingPassage?.id === linkedPassage.id;
 
             return (
               <article
@@ -280,6 +317,69 @@ export function QuestionReviewPage() {
                     {q.checked ? 'checked' : 'unchecked'}
                   </span>
                 </div>
+
+                {linkedPassage && (
+                  <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800/60">
+                    {isEditingThisPassage && editingPassage ? (
+                      <div className="space-y-2">
+                        <input
+                          type="text"
+                          value={editingPassage.title}
+                          onChange={(e) =>
+                            setEditingPassage({ ...editingPassage, title: e.target.value })
+                          }
+                          aria-label="Passage title"
+                          className="min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        />
+                        <textarea
+                          rows={4}
+                          value={editingPassage.text}
+                          onChange={(e) =>
+                            setEditingPassage({ ...editingPassage, text: e.target.value })
+                          }
+                          aria-label="Passage text"
+                          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs leading-relaxed text-slate-900 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                        />
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setEditingPassage(null)}
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            disabled={saving}
+                            onClick={() => void handleSavePassage()}
+                            className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-teal-600 px-3 text-xs font-semibold text-white hover:bg-teal-700"
+                          >
+                            Save Passage
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <details>
+                        <summary className="cursor-pointer text-xs font-semibold text-teal-800 dark:text-teal-300">
+                          Passage: {linkedPassage.title} ({linkedPassage.id})
+                        </summary>
+                        <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                          {linkedPassage.text}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditError(null);
+                            setEditingPassage({ ...linkedPassage });
+                          }}
+                          className="mt-2 inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200"
+                        >
+                          Edit Passage
+                        </button>
+                      </details>
+                    )}
+                  </div>
+                )}
 
                 {qReports.length > 0 && (
                   <div className="space-y-1 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-900 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
@@ -437,7 +537,7 @@ export function QuestionReviewPage() {
                   </div>
                 ) : (
                   <>
-                    <p className="text-sm font-medium text-slate-900 dark:text-slate-50">
+                    <p className="whitespace-pre-line text-sm font-medium text-slate-900 dark:text-slate-50">
                       {q.prompt}
                     </p>
                     <ul className="space-y-1 text-xs">
