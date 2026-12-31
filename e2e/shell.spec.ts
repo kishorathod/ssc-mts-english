@@ -28,9 +28,13 @@ test.describe('Phase 0 mobile shell (390x844)', () => {
     const box = await navLinks.first().boundingBox();
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
 
-    // Navigate to Practice placeholder
+    // Navigate to Practice (Phase 1)
     await navLinks.nth(1).click();
     await expect(page.getByRole('heading', { name: 'Topic Practice' })).toBeVisible();
-    await expect(page.getByText('Scheduled for Phase 1')).toBeVisible();
+
+    // Navigate to Review placeholder (Phase 4)
+    await navLinks.nth(2).click();
+    await expect(page.getByRole('heading', { name: 'Review Queue' })).toBeVisible();
+    await expect(page.getByText('Scheduled for Phase 4')).toBeVisible();
   });
 });

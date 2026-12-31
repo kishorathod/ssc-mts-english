@@ -4,6 +4,7 @@ import { Layout } from './components/Layout';
 import { applyTheme, getInitialTheme, type ThemeMode } from './lib/theme';
 import { HomePage } from './pages/HomePage';
 import { PhasePlaceholderPage } from './pages/PhasePlaceholderPage';
+import { PracticePage } from './pages/PracticePage';
 
 export function App() {
   const [theme, setTheme] = useState<ThemeMode>(() => getInitialTheme());
@@ -21,16 +22,7 @@ export function App() {
       <Routes>
         <Route element={<Layout theme={theme} onToggleTheme={toggleTheme} />}>
           <Route index element={<HomePage />} />
-          <Route
-            path="/practice"
-            element={
-              <PhasePlaceholderPage
-                title="Topic Practice"
-                phase={1}
-                description="Practice by question type with 10, 20, or 30 questions, instant explanations, shuffled options, and report button."
-              />
-            }
-          />
+          <Route path="/practice" element={<PracticePage />} />
           <Route
             path="/review"
             element={

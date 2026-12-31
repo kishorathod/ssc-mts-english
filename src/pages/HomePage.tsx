@@ -5,7 +5,7 @@ const cards = [
     to: '/practice',
     title: 'Topic Practice',
     detail: '10, 20, or 30 questions by type with instant explanations.',
-    badge: 'Phase 1',
+    badge: 'Ready',
   },
   {
     to: '/review',
@@ -62,7 +62,7 @@ export function HomePage() {
       </div>
 
       <p className="text-xs text-slate-500 dark:text-slate-400">
-        Phase 0 complete: schema, Dexie database, scoring/schedule/shuffle logic, and mobile shell.
+        Phase 1 active: Topic Practice with 50 original unchecked sample questions and report button.
       </p>
     </section>
   );
